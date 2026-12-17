@@ -1,0 +1,10 @@
+{
+  "name": "Quiz Champion",
+  "short_name": "Quiz Champion",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#100d22",
+  "theme_color": "#17132f",
+  "description": "Joue, apprends et progresse avec Quiz Champion.",
+  "icons": []
+}

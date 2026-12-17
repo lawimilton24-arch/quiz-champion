@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17132f">
+<meta name="description" content="Quiz Champion — joue, apprends et progresse.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Quiz Champion</title>
+<style>
+:root{--bg:#100d22;--panel:#1d1937;--panel2:#28224a;--gold:#ffc857;--purple:#9277ff;--text:#f8f7ff;--muted:#b9b4d0;--green:#55d69e;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#38276d 0,#100d22 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(100%,560px);margin:auto;padding:24px 18px calc(28px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:18px 0 22px}.logo{font-size:54px;filter:drop-shadow(0 6px 18px #8c6aff55)}h1{font-size:30px;letter-spacing:1px;margin:5px 0 4px}header p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px;margin:16px 0}.stat{flex:1;background:#ffffff0d;border:1px solid #ffffff18;border-radius:15px;padding:12px;text-align:center}.stat b{display:block;font-size:20px;color:var(--gold)}.stat small{color:var(--muted)}
+.card{background:linear-gradient(145deg,#262047,#1b1734);border:1px solid #ffffff19;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 32px #0003}
+h2{font-size:21px;margin:0 0 8px}.muted{color:var(--muted);font-size:14px;line-height:1.5}
+button{border:0;border-radius:15px;padding:15px 16px;font-weight:750;font-size:15px;cursor:pointer;width:100%;color:#17132f;background:linear-gradient(100deg,#ffd36f,#ffb83e);margin-top:10px}
+button.secondary{background:#ffffff10;color:var(--text);border:1px solid #ffffff25}
+button:disabled{opacity:.45;cursor:not-allowed}.choice{background:#ffffff0d;color:var(--text);border:1px solid #ffffff24;text-align:left;display:flex;gap:12px;align-items:center}.choice .letter{width:30px;height:30px;border-radius:10px;background:#ffffff16;display:grid;place-items:center;flex-shrink:0}
+.choice.correct{background:#1e5948;border-color:var(--green)}.choice.wrong{background:#5a2b3b;border-color:var(--red)}
+.hidden{display:none!important}.bar{height:9px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:15px 0}.bar span{height:100%;display:block;background:linear-gradient(90deg,var(--purple),var(--gold));width:0}
+.pill{display:inline-block;padding:6px 10px;border-radius:99px;background:#ffffff12;color:var(--gold);font-size:12px;font-weight:700}
+.feedback{padding:12px;border-radius:12px;background:#ffffff0d;margin-top:12px;line-height:1.5}
+footer{text-align:center;color:#8e88aa;font-size:11px;margin:24px 0 4px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #ffffff30;background:#100d22;color:white;font-size:16px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">🏆</div><h1>QUIZ CHAMPION</h1><p>Joue. Apprends. Progresse. Deviens champion !</p></header>
+<div class="stats">
+ <div class="stat"><b id="scoreTop">0</b><small>Points</small></div>
+ <div class="stat"><b id="levelTop">1</b><small>Niveau</small></div>
+ <div class="stat"><b id="bestTop">0</b><small>Record</small></div>
+</div>
+<section id="home">
+ <div class="card"><span class="pill">🌍 CULTURE GÉNÉRALE</span><h2 style="margin-top:13px">Prêt à relever le défi ?</h2><p class="muted">Teste tes connaissances sur les pays, les capitales, les drapeaux et le monde.</p><button onclick="startQuiz()">▶ Jouer en solo</button></div>
+ <div class="card"><h2>👥 Multijoueur</h2><p class="muted">Défie tes amis avec un code ou joue contre des participants en ligne.</p><button class="secondary" onclick="showMulti()">Découvrir le multijoueur</button></div>
+ <div class="card"><h2>🎯 Ta progression</h2><p class="muted" id="progressText">Tu commences au niveau 1. Bonne chance !</p><div class="bar"><span id="progressBar"></span></div></div>
+</section>
+<section id="game" class="hidden">
+ <div class="pill" id="qCount">QUESTION 1/5</div><div class="bar"><span id="qBar"></span></div>
+ <div class="card"><h2 id="question">Question</h2><div id="answers"></div><div id="feedback" class="feedback hidden"></div><button id="nextBtn" class="hidden" onclick="nextQuestion()">Question suivante →</button></div>
+ <button class="secondary" onclick="goHome()">Quitter la partie</button>
+</section>
+<section id="result" class="hidden">
+ <div class="card" style="text-align:center"><div style="font-size:58px">🏅</div><h2>Partie terminée !</h2><p class="muted">Ton résultat</p><h1 id="finalScore" style="color:var(--gold)">0 points</h1><p id="resultText" class="muted"></p><button onclick="startQuiz()">Rejouer</button><button class="secondary" onclick="goHome()">Retour à l'accueil</button></div>
+</section>
+<section id="multi" class="hidden">
+ <div class="card"><h2>🌐 Jouer en ligne</h2><p class="muted">Le matchmaking mondial sera activé après la connexion du serveur.</p><button disabled>Disponible dans une prochaine mise à jour</button></div>
+ <div class="card"><h2>🔐 Partie avec des amis</h2><p class="muted">Les salons privés nécessitent aussi un serveur pour créer et partager un code de partie.</p><input id="roomCode" placeholder="Code de partie (à venir)" disabled><button disabled>Rejoindre une partie</button></div>
+ <button class="secondary" onclick="goHome()">Retour</button>
+</section>
+<footer>Quiz Champion • Version de test • Récompenses virtuelles uniquement</footer>
+</main>
+<script>
+const bank=[
+ {q:"Quelle est la capitale de la République démocratique du Congo ?",a:["Goma","Kinshasa","Lubumbashi","Kisangani"],c:1,e:"Kinshasa est la capitale de la République démocratique du Congo."},
+ {q:"Quel pays a pour capitale Nairobi ?",a:["Kenya","Ghana","Maroc","Angola"],c:0,e:"Nairobi est la capitale du Kenya."},
+ {q:"Quel océan borde l'ouest de l'Afrique ?",a:["Océan Indien","Océan Arctique","Océan Atlantique","Océan Pacifique"],c:2,e:"La côte ouest de l'Afrique borde l'océan Atlantique."},
+ {q:"Quel est le plus grand continent en superficie ?",a:["Europe","Afrique","Asie","Océanie"],c:2,e:"L'Asie est le plus grand continent en superficie."},
+ {q:"Dans quel pays se trouvent les pyramides de Gizeh ?",a:["Égypte","Éthiopie","Tunisie","Sénégal"],c:0,e:"Les pyramides de Gizeh se trouvent en Égypte."},
+ {q:"Quelle est la capitale du Rwanda ?",a:["Bujumbura","Kigali","Kampala","Dodoma"],c:1,e:"Kigali est la capitale du Rwanda."},
+ {q:"Quel pays possède un drapeau avec une feuille d'érable ?",a:["Australie","Canada","Japon","Brésil"],c:1,e:"La feuille d'érable est le symbole du drapeau canadien."},
+ {q:"Quel est le plus long fleuve d'Afrique ?",a:["Congo","Niger","Nil","Zambèze"],c:2,e:"Le Nil est généralement considéré comme le plus long fleuve d'Afrique."},
+ {q:"Quelle est la capitale du Japon ?",a:["Pékin","Séoul","Tokyo","Bangkok"],c:2,e:"Tokyo est la capitale du Japon."},
+ {q:"Sur quel continent se trouve le Pérou ?",a:["Asie","Amérique du Sud","Europe","Afrique"],c:1,e:"Le Pérou se trouve en Amérique du Sud."}
+];
+let round=[],pos=0,points=0,locked=false;
+let total=Number(localStorage.qcPoints||0),best=Number(localStorage.qcBest||0);
+function updateStats(){document.getElementById('scoreTop').textContent=total;document.getElementById('levelTop').textContent=Math.floor(total/50)+1;document.getElementById('bestTop').textContent=best;document.getElementById('progressText').textContent=`Encore ${50-total%50} points pour atteindre le prochain niveau.`;document.getElementById('progressBar').style.width=(total%50/50*100)+'%'}
+function show(id){['home','game','result','multi'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function goHome(){show('home');updateStats()}
+function showMulti(){show('multi')}
+function startQuiz(){round=[...bank].sort(()=>Math.random()-.5).slice(0,5);pos=0;points=0;show('game');render()}
+function render(){locked=false;let q=round[pos];document.getElementById('qCount').textContent=`QUESTION ${pos+1}/5`;document.getElementById('qBar').style.width=((pos+1)/5*100)+'%';document.getElementById('question').textContent=q.q;document.getElementById('feedback').classList.add('hidden');document.getElementById('nextBtn').classList.add('hidden');let box=document.getElementById('answers');box.innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${a}</span>`;b.onclick=()=>answer(i);box.appendChild(b)})}
+function answer(i){if(locked)return;locked=true;let q=round[pos],buttons=[...document.querySelectorAll('#answers button')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('correct');if(j===i&&i!==q.c)b.classList.add('wrong')});let ok=i===q.c;if(ok)points+=10;let f=document.getElementById('feedback');f.textContent=(ok?'✅ Bonne réponse ! +10 points. ':'❌ Pas tout à fait. ')+q.e;f.classList.remove('hidden');document.getElementById('nextBtn').classList.remove('hidden');document.getElementById('nextBtn').textContent=pos===4?'Voir mon résultat':'Question suivante →'}
+function nextQuestion(){if(pos<4){pos++;render()}else{total+=points;best=Math.max(best,points);localStorage.qcPoints=total;localStorage.qcBest=best;document.getElementById('finalScore').textContent=points+' points';document.getElementById('resultText').textContent=`Tu as gagné ${points/10} bonne(s) réponse(s) sur 5. Continue pour progresser !`;updateStats();show('result')}}
+updateStats();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
